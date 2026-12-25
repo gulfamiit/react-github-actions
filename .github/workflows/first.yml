@@ -82,8 +82,8 @@ jobs:
             node-version: 24
             cache: npm
           
-        - name: Install varcel cli
-          run: npm install --global varcel
+        - name: Install vercel cli
+          run: npm install --global vercel
           
-        - name: Deploy on varcel
-          run: varcel --prod --yes --token="${{secrets.VARCEL_TOKEN}}"
+        - name: Deploy on vercel
+          run: vercel --prod --yes --token="${{secrets.VARCEL_TOKEN}}"
