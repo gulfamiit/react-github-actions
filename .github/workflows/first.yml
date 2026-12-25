@@ -46,6 +46,11 @@ jobs:
     build-job:
       needs: [lint-job, test-job]
       runs-on: ubuntu-latest
+
+      env:
+        VERCEL_ORG_ID: "${{secrets.VERCEL_ORG_ID}}"
+        VERCEL_PROJECT_ID: "${{secrets.VERCEL_PROJECT_ID}}"
+        
       steps:
           - name: Checkout repo
             uses: actions/checkout@v4
@@ -69,21 +74,8 @@ jobs:
               path: dist/
               retention-days: 7
 
-    deploy-job:
-      needs: [lint-job, test-job, build-job]
-      runs-on: ubuntu-latest
-      steps:
-        - name: Checkout repo
-          uses: actions/checkout@v4
-
-        - name: Setup node
-          uses: actions/setup-node@v4
-          with:
-            node-version: 24
-            cache: npm
+          - name: Install vercel cli
+            run: npm install --global vercel
           
-        - name: Install vercel cli
-          run: npm install --global vercel
-          
-        - name: Deploy on vercel
-          run: vercel --prod --yes --token="${{secrets.VARCEL_TOKEN}}"
+          - name: Deploy on vercel
+            run: vercel deploy dist --prod --yes --token="${{secrets.VARCEL_TOKEN}}"
