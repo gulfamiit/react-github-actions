@@ -2,21 +2,80 @@ name: First Workflow
 on:
   push:
   pull_request:
+    branches:
+      - main
+      - dev
+      - qa
 jobs:
-    first-job:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout repo
-              uses: actions/checkout@v4
+    lint-job:
+      runs-on: ubuntu-latest
+      steps:
+          - name: Checkout repo
+            uses: actions/checkout@v4
 
-            - name: Setup node
-              uses: actions/setup-node@v4
-              with:
-                node-version: 24
-                cache: npm
+          - name: Setup node
+            uses: actions/setup-node@v4
+            with:
+              node-version: 24
+              cache: npm
 
-            - name: Install dependency
-              run: npm ci
+          - name: Install dependency
+            run: npm ci
+
+          - name: Run linting
+            run: npm run lint
+
+    test-job:
+      runs-on: ubuntu-latest
+      steps:
+          - name: Checkout repo
+            uses: actions/checkout@v4
+
+          - name: Setup node
+            uses: actions/setup-node@v4
+            with:
+              node-version: 24
+              cache: npm
+
+          - name: Install dependency
+            run: npm ci
+
+          - name: Run test cases
+            run: npm test  
               
-            - name: Create build
-              run: npm run build
+    build-job:
+      needs: [lint-job, test-job]
+      runs-on: ubuntu-latest
+
+      env:
+        VERCEL_ORG_ID: "${{secrets.VERCEL_ORG_ID}}"
+        VERCEL_PROJECT_ID: "${{secrets.VERCEL_PROJECT_ID}}"
+        
+      steps:
+          - name: Checkout repo
+            uses: actions/checkout@v4
+
+          - name: Setup node
+            uses: actions/setup-node@v4
+            with:
+              node-version: 24
+              cache: npm
+
+          - name: Install dependency
+            run: npm ci 
+            
+          - name: Create build
+            run: npm run build
+
+          - name: Create artefacts
+            uses: actions/upload-artifact@v4
+            with:
+              name: react-build
+              path: dist/
+              retention-days: 7
+
+          - name: Install vercel cli
+            run: npm install --global vercel
+          
+          - name: Deploy on vercel
+            run: vercel deploy dist --prod --yes --token="${{secrets.VARCEL_TOKEN}}"
