@@ -68,3 +68,16 @@ jobs:
               name: react-build
               path: dist/
               retention-days: 7
+
+    deploy-job:
+      needs: [lint-job, test-job, build-job]
+      runs-on: ubuntu-latest
+      steps:
+        - name: Checkout repo
+          uses: actions/checkout@v4
+          
+        - name: Intall varcel cli
+          run: npm install --global varcel
+          
+        - name: Deploy on varcel
+          run: varcel --prod --yes --token="${{secrets.VARCEL_TOKEN}}"
